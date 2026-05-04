@@ -203,6 +203,14 @@ function triggerSearch() {
   debounceTimer = setTimeout(() => doSearch(query), 280)
 }
 
+// タイムアウト付き Promise ラッパー
+function withTimeout(promise, ms = 3000) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
+  ])
+}
+
 async function doSearch(query) {
   renderLoading()
   statusText.textContent = '検索中…'
@@ -238,16 +246,20 @@ async function doSearch(query) {
 
       if (tab.url?.startsWith('http')) {
         try {
-          await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] })
-          pageResult = await chrome.tabs.sendMessage(tab.id, {
-            action: 'searchInPage',
-            query: matcher.raw,
-            terms: matcher.terms || [matcher.raw],
-            mode: matcher.type === 'and' ? 'and' : 'or',
-            caseSensitive: state.options.caseSensitive,
-            normalize: state.options.normalize,
-          })
-        } catch { /* inaccessible tab */ }
+          await withTimeout(
+            chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] })
+          )
+          pageResult = await withTimeout(
+            chrome.tabs.sendMessage(tab.id, {
+              action: 'searchInPage',
+              query: matcher.raw,
+              terms: matcher.terms || [matcher.raw],
+              mode: matcher.type === 'and' ? 'and' : 'or',
+              caseSensitive: state.options.caseSensitive,
+              normalize: state.options.normalize,
+            })
+          )
+        } catch { /* inaccessible or timed out — skip */ }
       }
 
       if (titleMatch || urlMatch || pageResult.found) {
