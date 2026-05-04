@@ -18,6 +18,7 @@
       --accent-dim2: rgba(124,255,178,0.06);
       --text: #e8e8f0;
       --hint: #9090aa;
+      --placeholder: #5a5a72;
       --muted: #5a5a72;
       --danger: #ff6b6b;
       --warn: #ffd700;
@@ -432,7 +433,7 @@
       align-items: center;
       justify-content: center;
       padding: 36px 20px;
-      color: var(--muted);
+      color: var(--placeholder);
       gap: 7px;
     }
     .empty-icon  { font-size: 26px; opacity: .4; }
@@ -722,6 +723,11 @@
       <div class="setting-label">ヒントテキスト色</div>
       <div class="setting-hint">補足説明など補助テキストの色</div>
       <div class="color-picker-row" id="hintSwatches"></div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">空欄テキスト色</div>
+      <div class="setting-hint">「キーワードを入力して…」などの案内文の色</div>
+      <div class="color-picker-row" id="placeholderSwatches"></div>
     </div>
     <div class="setting-section">
       <div class="setting-label">除外ドメイン</div>
