@@ -37,7 +37,7 @@ const state = {
   selectedGroupId: null,
   currentQuery: '',
   currentMatcher: null,
-  options: { caseSensitive: false, normalize: true, regex: false, mode: 'OR' },
+  options: { caseSensitive: false, normalize: true, regex: false, mode: 'OR', theme: 'dark', accentColor: '#7cffb2', textColor: '' },
 }
 
 // ================================================================
@@ -471,6 +471,81 @@ function exportResults(format) {
 }
 
 // ================================================================
+// APPEARANCE / THEME
+// ================================================================
+const DARK_VARS = {
+  '--bg': '#0d0d0f', '--surface': '#16161a', '--surface2': '#1e1e24',
+  '--border': '#2a2a32', '--muted': '#5a5a72', '--text-default': '#e8e8f0',
+}
+const LIGHT_VARS = {
+  '--bg': '#f5f5f8', '--surface': '#ffffff', '--surface2': '#ebebf0',
+  '--border': '#d0d0da', '--muted': '#8080a0', '--text-default': '#1a1a2e',
+}
+
+function applyTheme() {
+  const root = document.documentElement
+  const vars = state.options.theme === 'light' ? LIGHT_VARS : DARK_VARS
+  Object.entries(vars).forEach(([k, v]) => { if (k !== '--text-default') root.style.setProperty(k, v) })
+  root.style.setProperty('--text', state.options.textColor || vars['--text-default'])
+
+  const accent = state.options.accentColor || '#7cffb2'
+  root.style.setProperty('--accent', accent)
+  const r = parseInt(accent.slice(1, 3), 16)
+  const g = parseInt(accent.slice(3, 5), 16)
+  const b = parseInt(accent.slice(5, 7), 16)
+  root.style.setProperty('--accent-dim',  `rgba(${r},${g},${b},0.15)`)
+  root.style.setProperty('--accent-dim2', `rgba(${r},${g},${b},0.07)`)
+
+  $('themeBtn').textContent = state.options.theme === 'light' ? '☀️' : '🌙'
+  $('themeDark')?.classList.toggle('active', state.options.theme !== 'light')
+  $('themeLight')?.classList.toggle('active', state.options.theme === 'light')
+}
+
+const ACCENT_PRESETS = ['#7cffb2', '#60a5fa', '#c4b5fd', '#f9a8d4', '#fb923c', '#fde68a', '#ff6b6b']
+const TEXT_PRESETS_DARK  = ['#e8e8f0', '#bfdbfe', '#a7f3d0', '#fde68a', '#fca5a5']
+const TEXT_PRESETS_LIGHT = ['#1a1a2e', '#1e3a8a', '#14532d', '#78350f', '#4a044e']
+
+function renderSwatches(containerId, presets, selected, onChange, includeReset) {
+  const container = $(containerId)
+  if (!container) return
+
+  const isCustom = selected && !presets.includes(selected)
+
+  let html = ''
+  if (includeReset) {
+    html += `<button class="swatch-reset ${!selected ? 'active' : ''}" data-color="">既定</button>`
+  }
+  presets.forEach(color => {
+    html += `<button class="swatch ${selected === color ? 'active' : ''}" style="background:${color}" data-color="${color}" title="${color}"></button>`
+  })
+  html += `<input type="color" class="color-custom" value="${isCustom ? selected : '#ffffff'}" title="カスタムカラー">`
+
+  container.innerHTML = html
+
+  container.querySelectorAll('.swatch, .swatch-reset').forEach(btn => {
+    btn.addEventListener('click', () => onChange(btn.dataset.color))
+  })
+  container.querySelector('.color-custom').addEventListener('input', e => onChange(e.target.value))
+}
+
+function renderAppearanceSettings() {
+  applyTheme()
+  const textPresets = state.options.theme === 'light' ? TEXT_PRESETS_LIGHT : TEXT_PRESETS_DARK
+  renderSwatches('accentSwatches', ACCENT_PRESETS, state.options.accentColor, onAccentChange, false)
+  renderSwatches('textSwatches',   textPresets,    state.options.textColor,   onTextChange,   true)
+}
+
+function onAccentChange(color) {
+  state.options.accentColor = color; saveStorage(); applyTheme()
+  renderSwatches('accentSwatches', ACCENT_PRESETS, state.options.accentColor, onAccentChange, false)
+}
+function onTextChange(color) {
+  state.options.textColor = color; saveStorage(); applyTheme()
+  const textPresets = state.options.theme === 'light' ? TEXT_PRESETS_LIGHT : TEXT_PRESETS_DARK
+  renderSwatches('textSwatches', textPresets, state.options.textColor, onTextChange, true)
+}
+
+// ================================================================
 // SETTINGS
 // ================================================================
 function renderExcludeList() {
@@ -585,7 +660,18 @@ optRegex.addEventListener('click', () => toggleOpt('regex', optRegex))
 modeOR.addEventListener('click',  () => { state.options.mode = 'OR';  syncOptions(); saveStorage(); if (state.currentQuery.length >= 2) triggerSearch() })
 modeAND.addEventListener('click', () => { state.options.mode = 'AND'; syncOptions(); saveStorage(); if (state.currentQuery.length >= 2) triggerSearch() })
 
-$('settingsBtn').addEventListener('click', () => { renderExcludeList(); settingsPanel.classList.add('open') })
+$('settingsBtn').addEventListener('click', () => { renderExcludeList(); renderAppearanceSettings(); settingsPanel.classList.add('open') })
+
+$('themeBtn').addEventListener('click', () => {
+  state.options.theme = state.options.theme === 'dark' ? 'light' : 'dark'
+  saveStorage(); applyTheme()
+})
+$('themeDark').addEventListener('click', () => {
+  state.options.theme = 'dark'; saveStorage(); renderAppearanceSettings()
+})
+$('themeLight').addEventListener('click', () => {
+  state.options.theme = 'light'; saveStorage(); renderAppearanceSettings()
+})
 $('closeSettings').addEventListener('click', () => settingsPanel.classList.remove('open'))
 $('addExclude').addEventListener('click', addExcludeDomain)
 excludeInput.addEventListener('keydown', e => { if (e.key === 'Enter') addExcludeDomain() })
@@ -606,6 +692,7 @@ exportMenu.querySelectorAll('button[data-format]').forEach(btn => {
 // ================================================================
 async function init() {
   await loadStorage()
+  applyTheme()
   syncOptions()
   await loadGroups()
   renderHistoryRow()

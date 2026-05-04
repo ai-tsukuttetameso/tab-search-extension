@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tab Search",
-  "version": "2.0",
+  "version": "2.1",
   "description": "全タブのタイトルとページ内テキストを横断検索",
   "permissions": ["tabs", "scripting", "activeTab", "storage", "tabGroups"],
   "host_permissions": ["<all_urls>"],

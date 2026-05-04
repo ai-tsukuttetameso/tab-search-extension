@@ -547,6 +547,73 @@
     }
     .exclude-remove:hover { color: var(--danger); }
 
+    /* ── APPEARANCE SETTINGS ── */
+    .theme-group {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .theme-btn {
+      flex: 1;
+      background: var(--bg);
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      padding: 7px 0;
+      transition: all .15s;
+    }
+    .theme-btn:last-child { border-right: none; }
+    .theme-btn.active { background: var(--accent-dim); color: var(--accent); }
+    .theme-btn:hover:not(.active) { color: var(--text); }
+
+    .color-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .swatch {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      outline: none;
+      transition: transform .15s, box-shadow .15s;
+      flex-shrink: 0;
+    }
+    .swatch:hover { transform: scale(1.18); }
+    .swatch.active { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); transform: scale(1.1); }
+    .swatch-reset {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      padding: 3px 8px;
+      transition: border-color .15s, color .15s;
+      white-space: nowrap;
+    }
+    .swatch-reset:hover { border-color: var(--accent); color: var(--accent); }
+    .swatch-reset.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+    .color-custom {
+      width: 28px; height: 22px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      padding: 1px;
+      background: none;
+      transition: border-color .15s;
+    }
+    .color-custom:hover { border-color: var(--accent); }
+
     /* stats */
     .stat-row {
       display: flex;
@@ -575,6 +642,7 @@
   <div class="brand-row">
     <div class="brand">Tab Search <span class="brand-version" id="brandVersion"></span></div>
     <div class="header-btns">
+      <button class="icon-btn" id="themeBtn" title="ダーク/ライト切替">🌙</button>
       <button class="icon-btn" id="statsBtn" title="タブ統計">📊</button>
       <button class="icon-btn" id="settingsBtn" title="設定">⚙️</button>
     </div>
@@ -632,6 +700,23 @@
     <button class="close-panel" id="closeSettings">✕</button>
   </div>
   <div class="panel-body">
+    <div class="setting-section">
+      <div class="setting-label">テーマ</div>
+      <div class="theme-group">
+        <button class="theme-btn" id="themeDark">🌙 ダーク</button>
+        <button class="theme-btn" id="themeLight">☀️ ライト</button>
+      </div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">アクセントカラー</div>
+      <div class="setting-hint">ハイライト・強調色</div>
+      <div class="color-picker-row" id="accentSwatches"></div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">文字色</div>
+      <div class="setting-hint">メインテキスト色（既定＝テーマ自動）</div>
+      <div class="color-picker-row" id="textSwatches"></div>
+    </div>
     <div class="setting-section">
       <div class="setting-label">除外ドメイン</div>
       <div class="setting-hint">検索対象から除外するドメイン（例: youtube.com）</div>
