@@ -2,176 +2,367 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tab Search</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
       --bg: #0d0d0f;
       --surface: #16161a;
+      --surface2: #1e1e24;
       --border: #2a2a32;
       --accent: #7cffb2;
-      --accent-dim: rgba(124, 255, 178, 0.12);
+      --accent-dim: rgba(124,255,178,0.12);
+      --accent-dim2: rgba(124,255,178,0.06);
       --text: #e8e8f0;
       --muted: #5a5a72;
       --danger: #ff6b6b;
+      --warn: #ffd700;
     }
 
     body {
-      width: 420px;
-      min-height: 200px;
-      max-height: 600px;
+      width: 440px;
+      min-height: 180px;
+      max-height: 620px;
       background: var(--bg);
       color: var(--text);
       font-family: 'DM Mono', monospace;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
 
-    /* ヘッダー */
+    /* ── HEADER ── */
     .header {
-      padding: 18px 20px 14px;
+      padding: 14px 16px 10px;
       border-bottom: 1px solid var(--border);
       background: var(--surface);
       flex-shrink: 0;
     }
 
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
     .brand {
       font-family: 'Syne', sans-serif;
       font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 0.2em;
+      font-size: 12px;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 12px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
-
     .brand::before {
       content: '';
-      display: inline-block;
-      width: 6px;
-      height: 6px;
+      width: 6px; height: 6px;
       background: var(--accent);
       border-radius: 50%;
       animation: pulse 2s ease-in-out infinite;
     }
-
     @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.7); }
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .4; transform: scale(.7); }
     }
 
+    .header-btns { display: flex; gap: 4px; }
+
+    .icon-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 3px 7px;
+      transition: border-color .15s, color .15s;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* search */
     .search-wrap {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 8px;
+      margin-bottom: 8px;
     }
-
     .search-icon {
       position: absolute;
-      left: 12px;
+      left: 11px;
       color: var(--muted);
       font-size: 14px;
       pointer-events: none;
     }
-
     #searchInput {
-      flex: 1;
+      width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px 12px 10px 36px;
+      padding: 9px 11px 9px 33px;
       color: var(--text);
       font-family: 'DM Mono', monospace;
       font-size: 13px;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      width: 100%;
+      transition: border-color .2s, box-shadow .2s;
     }
-
     #searchInput::placeholder { color: var(--muted); }
-
     #searchInput:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(124, 255, 178, 0.08);
+      box-shadow: 0 0 0 3px var(--accent-dim2);
     }
 
-    .status-bar {
+    /* options row */
+    .options-row {
       display: flex;
       align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      margin-bottom: 7px;
+    }
+
+    .opt-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      transition: all .15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .opt-btn:hover { border-color: var(--accent); color: var(--text); }
+    .opt-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mode-group {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .mode-btn {
+      background: var(--bg);
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 3px 9px;
+      transition: all .15s;
+    }
+    .mode-btn:last-child { border-right: none; }
+    .mode-btn.active { background: var(--accent-dim); color: var(--accent); }
+    .mode-btn:hover:not(.active) { color: var(--text); }
+
+    /* status */
+    .status-bar {
+      display: flex;
       justify-content: space-between;
-      margin-top: 10px;
       font-size: 11px;
       color: var(--muted);
-      min-height: 16px;
+      min-height: 14px;
     }
+    .status-bar .count { color: var(--accent); font-weight: 500; }
 
-    .status-bar .count {
-      color: var(--accent);
-      font-weight: 500;
+    /* ── HISTORY ROW ── */
+    .history-row {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      overflow-x: auto;
+      flex-shrink: 0;
     }
+    .history-row::-webkit-scrollbar { height: 0; }
+    .history-label { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .history-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 2px 10px;
+      transition: border-color .15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .history-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .history-clear {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      flex-shrink: 0;
+      margin-left: auto;
+      padding: 0 2px;
+    }
+    .history-clear:hover { color: var(--danger); }
 
-    /* 結果エリア */
+    /* ── GROUP FILTER ── */
+    .group-filter {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .group-filter::-webkit-scrollbar { height: 0; }
+    .group-label { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .group-chip {
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 2px 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all .15s;
+    }
+    .group-chip:hover, .group-chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+    .group-chip.color-grey   { border-color: #5f6368; }
+    .group-chip.color-blue   { border-color: #1a73e8; }
+    .group-chip.color-red    { border-color: #d93025; }
+    .group-chip.color-yellow { border-color: #f9ab00; }
+    .group-chip.color-green  { border-color: #1e8e3e; }
+    .group-chip.color-pink   { border-color: #e52592; }
+    .group-chip.color-purple { border-color: #8430ce; }
+    .group-chip.color-cyan   { border-color: #007b83; }
+    .group-chip.color-orange { border-color: #e37400; }
+
+    /* ── RESULTS TOOLBAR ── */
+    .results-toolbar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      flex-shrink: 0;
+    }
+    .toolbar-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 3px 10px;
+      transition: all .15s;
+    }
+    .toolbar-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .export-wrap { position: relative; }
+    .export-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      z-index: 10;
+      min-width: 120px;
+    }
+    .export-menu.open { display: block; }
+    .export-menu button {
+      display: block;
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      padding: 7px 14px;
+      text-align: left;
+      transition: background .15s;
+    }
+    .export-menu button:last-child { border-bottom: none; }
+    .export-menu button:hover { background: var(--accent-dim); color: var(--accent); }
+
+    /* ── RESULTS ── */
     .results {
       overflow-y: auto;
       flex: 1;
-      padding: 8px 0;
+      padding: 6px 0;
     }
-
     .results::-webkit-scrollbar { width: 4px; }
     .results::-webkit-scrollbar-track { background: transparent; }
     .results::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
-    /* タブカード */
+    /* tab card */
     .tab-card {
-      margin: 4px 12px;
+      margin: 3px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
-      transition: border-color 0.15s;
       cursor: pointer;
-      animation: fadeIn 0.2s ease forwards;
+      transition: border-color .15s;
+      animation: fadeIn .18s ease forwards;
     }
+    .tab-card:hover, .tab-card:focus { border-color: var(--accent); outline: none; }
+    .tab-card.is-pinned { border-color: rgba(124,255,178,.35); }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+      to   { opacity: 1; transform: translateY(0); }
     }
-
-    .tab-card:hover { border-color: var(--accent); }
 
     .tab-header {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
+      gap: 8px;
+      padding: 8px 10px;
       background: var(--surface);
     }
-
+    .pin-star {
+      font-size: 11px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
     .tab-favicon {
-      width: 14px;
-      height: 14px;
+      width: 14px; height: 14px;
       flex-shrink: 0;
       border-radius: 2px;
       object-fit: contain;
     }
-
     .tab-favicon-placeholder {
-      width: 14px;
-      height: 14px;
+      width: 14px; height: 14px;
       flex-shrink: 0;
       background: var(--border);
       border-radius: 2px;
     }
-
     .tab-title {
       flex: 1;
       font-size: 12px;
@@ -179,118 +370,221 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: var(--text);
     }
-
     .tab-match-badge {
       font-size: 10px;
       color: var(--accent);
       background: var(--accent-dim);
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 20px;
       flex-shrink: 0;
     }
+    .pin-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      flex-shrink: 0;
+      padding: 0 2px;
+      transition: color .15s;
+    }
+    .pin-btn:hover, .pin-btn.pinned { color: var(--accent); }
 
     .tab-url {
       font-size: 10px;
       color: var(--muted);
-      padding: 0 14px 8px;
+      padding: 0 10px 6px;
       background: var(--surface);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* スニペット */
-    .snippets {
-      border-top: 1px solid var(--border);
-    }
-
+    .snippets { border-top: 1px solid var(--border); }
     .snippet {
-      padding: 8px 14px;
+      padding: 6px 10px;
       font-size: 11px;
       color: var(--muted);
       line-height: 1.6;
-      border-bottom: 1px solid rgba(42,42,50,0.5);
+      border-bottom: 1px solid rgba(42,42,50,.5);
     }
-
     .snippet:last-child { border-bottom: none; }
-
-    .snippet mark {
+    .snippet mark, .tab-title mark {
       background: var(--accent-dim);
       color: var(--accent);
-      padding: 1px 3px;
+      padding: 1px 2px;
       border-radius: 3px;
       font-style: normal;
     }
 
-    /* 空状態 */
+    /* empty / loading */
     .empty-state {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 40px 20px;
+      padding: 36px 20px;
       color: var(--muted);
-      gap: 8px;
+      gap: 7px;
     }
+    .empty-icon  { font-size: 26px; opacity: .4; }
+    .empty-text  { font-size: 12px; text-align: center; line-height: 1.6; }
 
-    .empty-icon { font-size: 28px; opacity: 0.4; }
-
-    .empty-text {
-      font-size: 12px;
-      text-align: center;
-      line-height: 1.6;
-    }
-
-    /* ローディング */
     .loading {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 30px;
-      gap: 6px;
-      color: var(--muted);
-      font-size: 12px;
+      padding: 28px;
     }
-
     .dots span {
       display: inline-block;
-      width: 5px;
-      height: 5px;
+      width: 5px; height: 5px;
       background: var(--accent);
       border-radius: 50%;
       animation: bounce 1.2s ease-in-out infinite;
+      margin: 0 2px;
     }
-    .dots span:nth-child(2) { animation-delay: 0.2s; }
-    .dots span:nth-child(3) { animation-delay: 0.4s; }
-
+    .dots span:nth-child(2) { animation-delay: .2s; }
+    .dots span:nth-child(3) { animation-delay: .4s; }
     @keyframes bounce {
-      0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; }
-      40% { transform: scale(1); opacity: 1; }
+      0%,80%,100% { transform: scale(.6); opacity: .3; }
+      40%         { transform: scale(1);  opacity: 1; }
     }
 
-    /* title match highlight */
-    .tab-title mark {
+    /* ── OVERLAY PANELS (settings / stats) ── */
+    .overlay-panel {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      flex-direction: column;
+      z-index: 20;
+    }
+    .overlay-panel.open { display: flex; }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+    .close-panel {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: color .15s;
+    }
+    .close-panel:hover { color: var(--danger); }
+
+    .panel-body {
+      overflow-y: auto;
+      flex: 1;
+      padding: 14px 16px;
+    }
+    .panel-body::-webkit-scrollbar { width: 4px; }
+    .panel-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* settings */
+    .setting-section { margin-bottom: 18px; }
+    .setting-label  { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+    .setting-hint   { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+    .exclude-input-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .exclude-input-row input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      outline: none;
+      padding: 6px 10px;
+    }
+    .exclude-input-row input:focus { border-color: var(--accent); }
+    .exclude-input-row button {
       background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
       color: var(--accent);
-      border-radius: 2px;
-      font-style: normal;
+      cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+    .exclude-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 5px;
+      padding: 6px 10px;
+    }
+    .exclude-remove {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .exclude-remove:hover { color: var(--danger); }
+
+    /* stats */
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-label { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+    .stat-value { color: var(--accent); font-weight: 500; flex-shrink: 0; margin-left: 8px; }
+    .stat-section-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin: 12px 0 4px;
     }
   </style>
 </head>
 <body>
 
+<!-- Header -->
 <div class="header">
-  <div class="brand">Tab Search</div>
+  <div class="brand-row">
+    <div class="brand">Tab Search</div>
+    <div class="header-btns">
+      <button class="icon-btn" id="statsBtn" title="タブ統計">📊</button>
+      <button class="icon-btn" id="settingsBtn" title="設定">⚙️</button>
+    </div>
+  </div>
   <div class="search-wrap">
     <span class="search-icon">⌕</span>
-    <input
-      type="text"
-      id="searchInput"
-      placeholder="キーワードを入力…"
-      autofocus
-    />
+    <input type="text" id="searchInput" placeholder="キーワードを入力…" autofocus>
+  </div>
+  <div class="options-row">
+    <button class="opt-btn" id="optCase" title="大文字/小文字を区別">Aa</button>
+    <button class="opt-btn active" id="optNorm" title="全角/半角・かな/カナを統一">全/半</button>
+    <button class="opt-btn" id="optRegex" title="正規表現モード (/pattern/)">.*</button>
+    <div class="mode-group">
+      <button class="mode-btn active" id="modeOR">OR</button>
+      <button class="mode-btn" id="modeAND">AND</button>
+    </div>
   </div>
   <div class="status-bar">
     <span id="statusText">全タブを検索します</span>
@@ -298,10 +592,60 @@
   </div>
 </div>
 
+<!-- Search history -->
+<div class="history-row" id="historyRow"></div>
+
+<!-- Tab group filter -->
+<div class="group-filter" id="groupFilter"></div>
+
+<!-- Results toolbar -->
+<div class="results-toolbar" id="resultsToolbar">
+  <button class="toolbar-btn" id="copyUrlsBtn">📋 URLをコピー</button>
+  <div class="export-wrap">
+    <button class="toolbar-btn" id="exportBtn">📥 エクスポート ▾</button>
+    <div class="export-menu" id="exportMenu">
+      <button data-format="markdown">Markdown</button>
+      <button data-format="csv">CSV</button>
+      <button data-format="text">テキスト</button>
+    </div>
+  </div>
+</div>
+
+<!-- Results -->
 <div class="results" id="results">
   <div class="empty-state">
     <div class="empty-icon">⌕</div>
     <div class="empty-text">キーワードを入力して<br>全タブを横断検索</div>
+  </div>
+</div>
+
+<!-- Settings panel -->
+<div class="overlay-panel" id="settingsPanel">
+  <div class="panel-header">
+    <span>⚙️ 設定</span>
+    <button class="close-panel" id="closeSettings">✕</button>
+  </div>
+  <div class="panel-body">
+    <div class="setting-section">
+      <div class="setting-label">除外ドメイン</div>
+      <div class="setting-hint">検索対象から除外するドメイン（例: youtube.com）</div>
+      <div class="exclude-input-row">
+        <input type="text" id="excludeInput" placeholder="example.com">
+        <button id="addExclude">追加</button>
+      </div>
+      <div id="excludeList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats panel -->
+<div class="overlay-panel" id="statsPanel">
+  <div class="panel-header">
+    <span>📊 タブ統計</span>
+    <button class="close-panel" id="closeStats">✕</button>
+  </div>
+  <div class="panel-body" id="statsBody">
+    <div class="loading"><div class="dots"><span></span><span></span><span></span></div></div>
   </div>
 </div>
 
