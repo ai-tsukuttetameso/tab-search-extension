@@ -4,12 +4,19 @@ if (typeof window.__tabSearchV2 === 'undefined') {
 
   chrome.runtime.onMessage.addListener((req, _sender, sendResponse) => {
     if (req.action === 'searchInPage') {
-      sendResponse(searchInPage(req))
-    } else if (req.action === 'highlightAndScroll') {
-      highlightAndScroll(req.query)
-      sendResponse({ ok: true })
+      try {
+        sendResponse(searchInPage(req))
+      } catch {
+        sendResponse({ found: false, snippets: [] })
+      }
+      return false
     }
-    return true
+    if (req.action === 'highlightAndScroll') {
+      try { highlightAndScroll(req.query) } catch { /* ignore */ }
+      sendResponse({ ok: true })
+      return false
+    }
+    // 未知のアクションには応答しない（return true を返さない）
   })
 }
 
@@ -71,13 +78,16 @@ function searchInPage({ query, terms, mode = 'or', caseSensitive = false, normal
 function highlightAndScroll(query) {
   // Remove previous highlights
   document.querySelectorAll('.tshl').forEach(el => {
+    const parent = el.parentNode
     el.replaceWith(document.createTextNode(el.textContent))
-    el.parentNode?.normalize()
+    parent?.normalize()
   })
   if (!query) return
 
   const lq = query.toLowerCase()
   let first = null
+
+  if (!document.body) return
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
