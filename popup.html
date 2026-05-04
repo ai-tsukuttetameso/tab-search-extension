@@ -61,6 +61,12 @@
       align-items: center;
       gap: 7px;
     }
+    .brand-version {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
     .brand::before {
       content: '';
       width: 6px; height: 6px;
@@ -567,7 +573,7 @@
 <!-- Header -->
 <div class="header">
   <div class="brand-row">
-    <div class="brand">Tab Search</div>
+    <div class="brand">Tab Search <span class="brand-version" id="brandVersion"></span></div>
     <div class="header-btns">
       <button class="icon-btn" id="statsBtn" title="タブ統計">📊</button>
       <button class="icon-btn" id="settingsBtn" title="設定">⚙️</button>

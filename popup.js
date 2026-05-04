@@ -609,6 +609,7 @@ async function init() {
   syncOptions()
   await loadGroups()
   renderHistoryRow()
+  $('brandVersion').textContent = `v${chrome.runtime.getManifest().version}`
   searchInput.focus()
 }
 
