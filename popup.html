@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0f;
+      --surface: #16161a;
+      --border: #2a2a32;
+      --accent: #7cffb2;
+      --accent-dim: rgba(124, 255, 178, 0.12);
+      --text: #e8e8f0;
+      --muted: #5a5a72;
+      --danger: #ff6b6b;
+    }
+
+    body {
+      width: 420px;
+      min-height: 200px;
+      max-height: 600px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ヘッダー */
+    .header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    #searchInput {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px 10px 36px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    #searchInput::placeholder { color: var(--muted); }
+
+    #searchInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 255, 178, 0.08);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      min-height: 16px;
+    }
+
+    .status-bar .count {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* 結果エリア */
+    .results {
+      overflow-y: auto;
+      flex: 1;
+      padding: 8px 0;
+    }
+
+    .results::-webkit-scrollbar { width: 4px; }
+    .results::-webkit-scrollbar-track { background: transparent; }
+    .results::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* タブカード */
+    .tab-card {
+      margin: 4px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+      cursor: pointer;
+      animation: fadeIn 0.2s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-card:hover { border-color: var(--accent); }
+
+    .tab-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+    }
+
+    .tab-favicon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      border-radius: 2px;
+      object-fit: contain;
+    }
+
+    .tab-favicon-placeholder {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    .tab-title {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .tab-match-badge {
+      font-size: 10px;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 7px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+
+    .tab-url {
+      font-size: 10px;
+      color: var(--muted);
+      padding: 0 14px 8px;
+      background: var(--surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* スニペット */
+    .snippets {
+      border-top: 1px solid var(--border);
+    }
+
+    .snippet {
+      padding: 8px 14px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+      border-bottom: 1px solid rgba(42,42,50,0.5);
+    }
+
+    .snippet:last-child { border-bottom: none; }
+
+    .snippet mark {
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 1px 3px;
+      border-radius: 3px;
+      font-style: normal;
+    }
+
+    /* 空状態 */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .empty-icon { font-size: 28px; opacity: 0.4; }
+
+    .empty-text {
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* ローディング */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dots span {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* title match highlight */
+    .tab-title mark {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 2px;
+      font-style: normal;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">Tab Search</div>
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="キーワードを入力…"
+      autofocus
+    />
+  </div>
+  <div class="status-bar">
+    <span id="statusText">全タブを検索します</span>
+    <span id="countText"></span>
+  </div>
+</div>
+
+<div class="results" id="results">
+  <div class="empty-state">
+    <div class="empty-icon">⌕</div>
+    <div class="empty-text">キーワードを入力して<br>全タブを横断検索</div>
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
