@@ -476,12 +476,12 @@ function exportResults(format) {
 const DARK_VARS = {
   '--bg': '#0d0d0f', '--surface': '#16161a', '--surface2': '#1e1e24',
   '--border': '#2a2a32', '--muted': '#5a5a72', '--text-default': '#e8e8f0',
-  '--placeholder-default': '#5a5a72',
+  '--placeholder-default': '#d0d0e8',
 }
 const LIGHT_VARS = {
   '--bg': '#f5f5f8', '--surface': '#ffffff', '--surface2': '#ebebf0',
   '--border': '#d0d0da', '--muted': '#8080a0', '--text-default': '#1a1a2e',
-  '--placeholder-default': '#8080a0',
+  '--placeholder-default': '#2a2a4a',
 }
 
 function applyTheme() {
@@ -507,8 +507,8 @@ function applyTheme() {
 const ACCENT_PRESETS = ['#7cffb2', '#60a5fa', '#c4b5fd', '#f9a8d4', '#fb923c', '#fde68a', '#ff6b6b']
 const TEXT_PRESETS_DARK  = ['#e8e8f0', '#bfdbfe', '#a7f3d0', '#fde68a', '#fca5a5']
 const TEXT_PRESETS_LIGHT = ['#1a1a2e', '#1e3a8a', '#14532d', '#78350f', '#4a044e']
-const PLACEHOLDER_PRESETS_DARK  = ['#5a5a72', '#6a7a9a', '#5a8a8a', '#7a8a5a', '#9a8050', '#9a5050']
-const PLACEHOLDER_PRESETS_LIGHT = ['#9090b0', '#7090c0', '#609090', '#708060', '#a07040', '#a06060']
+const PLACEHOLDER_PRESETS_DARK  = ['#d0d0e8', '#a0c0f0', '#90e0d0', '#b0e090', '#f0d090', '#f09090']
+const PLACEHOLDER_PRESETS_LIGHT = ['#2a2a4a', '#1a3a6a', '#1a4a4a', '#2a4a1a', '#4a2a0a', '#4a1a2a']
 
 function renderSwatches(containerId, presets, selected, onChange, includeReset) {
   const container = $(containerId)
