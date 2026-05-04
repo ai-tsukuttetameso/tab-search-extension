@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プライバシーポリシー — Tab Search</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f8;
+      color: #1a1a2e;
+      line-height: 1.8;
+      padding: 40px 16px 80px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 48px 56px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    }
+    h1 { font-size: 1.8rem; margin-bottom: 8px; color: #0d0d1f; }
+    .meta { font-size: 0.875rem; color: #6b6b8a; margin-bottom: 40px; }
+    h2 { font-size: 1.1rem; margin: 36px 0 10px; color: #0d0d1f; border-left: 3px solid #7cffb2; padding-left: 12px; }
+    p { margin-bottom: 12px; color: #2a2a4a; }
+    ul { margin: 8px 0 12px 1.4em; color: #2a2a4a; }
+    li { margin-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9rem; }
+    th { background: #f0f0f8; text-align: left; padding: 10px 14px; color: #0d0d1f; border: 1px solid #d0d0da; }
+    td { padding: 10px 14px; border: 1px solid #d0d0da; color: #2a2a4a; vertical-align: top; }
+    .badge {
+      display: inline-block;
+      background: #e8fff4;
+      color: #0a7a3a;
+      border: 1px solid #7cffb2;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      font-weight: 600;
+    }
+    a { color: #0a7a3a; }
+    footer { text-align: center; margin-top: 40px; font-size: 0.8rem; color: #8080a0; }
+    @media (max-width: 600px) {
+      .container { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>プライバシーポリシー</h1>
+    <p class="meta">対象拡張機能：<strong>Tab Search</strong>　／　最終更新：2026年5月5日</p>
+
+    <h2>1. 基本方針</h2>
+    <p>
+      Tab Search（以下「本拡張機能」）は、ユーザーのプライバシーを最優先に設計されています。
+      本拡張機能が読み取る情報はすべて<strong>ユーザーのデバイス内のみで処理</strong>され、
+      外部サーバーへの送信・収集・販売は一切行いません。
+    </p>
+
+    <h2>2. アクセスする情報</h2>
+    <p>本拡張機能は以下の情報にアクセスします。</p>
+    <table>
+      <tr>
+        <th>情報の種類</th>
+        <th>目的</th>
+        <th>外部送信</th>
+      </tr>
+      <tr>
+        <td>開いているタブのタイトル・URL</td>
+        <td>タブ検索・一覧表示</td>
+        <td><span class="badge">なし</span></td>
+      </tr>
+      <tr>
+        <td>タブのページ本文テキスト</td>
+        <td>ページ内テキスト横断検索</td>
+        <td><span class="badge">なし</span></td>
+      </tr>
+      <tr>
+        <td>タブグループ情報</td>
+        <td>グループ別フィルター表示</td>
+        <td><span class="badge">なし</span></td>
+      </tr>
+    </table>
+    <p>
+      ページ本文テキストの読み取りは、ユーザーが検索を実行したタイミングのみ行われます。
+      取得したテキストは検索結果の表示に使用した後、即座に破棄されます。
+    </p>
+
+    <h2>3. 保存するデータ</h2>
+    <p>
+      以下の設定情報をブラウザの <code>chrome.storage.local</code>（端末内ストレージ）に保存します。
+      これらのデータは端末の外へ送信されません。
+    </p>
+    <ul>
+      <li>検索オプション（大文字小文字区別、正規表現モード、AND/OR モード等）</li>
+      <li>テーマ・アクセントカラー・文字色などの外観設定</li>
+      <li>ピン留めしたタブの情報</li>
+      <li>除外ドメインのリスト</li>
+      <li>直近の検索履歴（最大8件）</li>
+    </ul>
+
+    <h2>4. 第三者への情報提供</h2>
+    <p>
+      本拡張機能は、いかなる第三者（広告ネットワーク・アナリティクスサービス・外部 API 等）とも
+      情報を共有しません。通信は一切発生しません。
+    </p>
+
+    <h2>5. 使用する権限</h2>
+    <table>
+      <tr>
+        <th>権限</th>
+        <th>用途</th>
+      </tr>
+      <tr>
+        <td><code>tabs</code></td>
+        <td>タブ一覧の取得・タブへの切り替え</td>
+      </tr>
+      <tr>
+        <td><code>scripting</code></td>
+        <td>ページ内テキスト検索のための Content Script 注入</td>
+      </tr>
+      <tr>
+        <td><code>activeTab</code></td>
+        <td>アクティブタブへのアクセス</td>
+      </tr>
+      <tr>
+        <td><code>storage</code></td>
+        <td>設定・履歴・ピン留め情報の端末内保存</td>
+      </tr>
+      <tr>
+        <td><code>tabGroups</code></td>
+        <td>タブグループ情報の取得</td>
+      </tr>
+      <tr>
+        <td><code>host_permissions: &lt;all_urls&gt;</code></td>
+        <td>すべてのタブに対してページ内テキスト検索を実行するため</td>
+      </tr>
+    </table>
+
+    <h2>6. お問い合わせ</h2>
+    <p>
+      プライバシーに関するご質問は、
+      <a href="https://github.com/asanoutan/tab-search-extension/issues">GitHub Issues</a>
+      からお問い合わせください。
+    </p>
+
+    <footer>
+      &copy; 2026 asanoutan — Tab Search は MIT ライセンスのもとで公開されています。
+    </footer>
+  </div>
+</body>
+</html>
