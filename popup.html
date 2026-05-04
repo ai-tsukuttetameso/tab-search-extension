@@ -17,6 +17,7 @@
       --accent-dim: rgba(124,255,178,0.12);
       --accent-dim2: rgba(124,255,178,0.06);
       --text: #e8e8f0;
+      --hint: #9090aa;
       --muted: #5a5a72;
       --danger: #ff6b6b;
       --warn: #ffd700;
@@ -503,7 +504,7 @@
     /* settings */
     .setting-section { margin-bottom: 18px; }
     .setting-label  { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
-    .setting-hint   { font-size: 11px; color: var(--text); opacity: 0.52; margin-bottom: 10px; }
+    .setting-hint   { font-size: 11px; color: var(--hint); margin-bottom: 10px; }
     .exclude-input-row { display: flex; gap: 6px; margin-bottom: 8px; }
     .exclude-input-row input {
       flex: 1;
@@ -716,6 +717,11 @@
       <div class="setting-label">文字色</div>
       <div class="setting-hint">メインテキスト色（既定＝テーマ自動）</div>
       <div class="color-picker-row" id="textSwatches"></div>
+    </div>
+    <div class="setting-section">
+      <div class="setting-label">ヒントテキスト色</div>
+      <div class="setting-hint">補足説明など補助テキストの色</div>
+      <div class="color-picker-row" id="hintSwatches"></div>
     </div>
     <div class="setting-section">
       <div class="setting-label">除外ドメイン</div>

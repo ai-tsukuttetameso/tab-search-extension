@@ -37,7 +37,7 @@ const state = {
   selectedGroupId: null,
   currentQuery: '',
   currentMatcher: null,
-  options: { caseSensitive: false, normalize: true, regex: false, mode: 'OR', theme: 'dark', accentColor: '#7cffb2', textColor: '' },
+  options: { caseSensitive: false, normalize: true, regex: false, mode: 'OR', theme: 'dark', accentColor: '#7cffb2', textColor: '', hintColor: '' },
 }
 
 // ================================================================
@@ -476,17 +476,20 @@ function exportResults(format) {
 const DARK_VARS = {
   '--bg': '#0d0d0f', '--surface': '#16161a', '--surface2': '#1e1e24',
   '--border': '#2a2a32', '--muted': '#5a5a72', '--text-default': '#e8e8f0',
+  '--hint-default': '#9090aa',
 }
 const LIGHT_VARS = {
   '--bg': '#f5f5f8', '--surface': '#ffffff', '--surface2': '#ebebf0',
   '--border': '#d0d0da', '--muted': '#8080a0', '--text-default': '#1a1a2e',
+  '--hint-default': '#7070a0',
 }
 
 function applyTheme() {
   const root = document.documentElement
   const vars = state.options.theme === 'light' ? LIGHT_VARS : DARK_VARS
-  Object.entries(vars).forEach(([k, v]) => { if (k !== '--text-default') root.style.setProperty(k, v) })
+  Object.entries(vars).forEach(([k, v]) => { if (!k.endsWith('-default')) root.style.setProperty(k, v) })
   root.style.setProperty('--text', state.options.textColor || vars['--text-default'])
+  root.style.setProperty('--hint', state.options.hintColor || vars['--hint-default'])
 
   const accent = state.options.accentColor || '#7cffb2'
   root.style.setProperty('--accent', accent)
@@ -504,6 +507,8 @@ function applyTheme() {
 const ACCENT_PRESETS = ['#7cffb2', '#60a5fa', '#c4b5fd', '#f9a8d4', '#fb923c', '#fde68a', '#ff6b6b']
 const TEXT_PRESETS_DARK  = ['#e8e8f0', '#bfdbfe', '#a7f3d0', '#fde68a', '#fca5a5']
 const TEXT_PRESETS_LIGHT = ['#1a1a2e', '#1e3a8a', '#14532d', '#78350f', '#4a044e']
+const HINT_PRESETS_DARK  = ['#9090aa', '#a0a8c0', '#80b0b0', '#a0b880', '#c0a060', '#cc8888']
+const HINT_PRESETS_LIGHT = ['#7070a0', '#5080b0', '#508080', '#607040', '#905030', '#904060']
 
 function renderSwatches(containerId, presets, selected, onChange, includeReset) {
   const container = $(containerId)
@@ -530,9 +535,10 @@ function renderSwatches(containerId, presets, selected, onChange, includeReset) 
 
 function renderAppearanceSettings() {
   applyTheme()
-  const textPresets = state.options.theme === 'light' ? TEXT_PRESETS_LIGHT : TEXT_PRESETS_DARK
-  renderSwatches('accentSwatches', ACCENT_PRESETS, state.options.accentColor, onAccentChange, false)
-  renderSwatches('textSwatches',   textPresets,    state.options.textColor,   onTextChange,   true)
+  const isLight = state.options.theme === 'light'
+  renderSwatches('accentSwatches', ACCENT_PRESETS,                                        state.options.accentColor, onAccentChange, false)
+  renderSwatches('textSwatches',   isLight ? TEXT_PRESETS_LIGHT : TEXT_PRESETS_DARK,      state.options.textColor,   onTextChange,   true)
+  renderSwatches('hintSwatches',   isLight ? HINT_PRESETS_LIGHT : HINT_PRESETS_DARK,      state.options.hintColor,   onHintChange,   true)
 }
 
 function onAccentChange(color) {
@@ -541,8 +547,13 @@ function onAccentChange(color) {
 }
 function onTextChange(color) {
   state.options.textColor = color; saveStorage(); applyTheme()
-  const textPresets = state.options.theme === 'light' ? TEXT_PRESETS_LIGHT : TEXT_PRESETS_DARK
-  renderSwatches('textSwatches', textPresets, state.options.textColor, onTextChange, true)
+  const presets = state.options.theme === 'light' ? TEXT_PRESETS_LIGHT : TEXT_PRESETS_DARK
+  renderSwatches('textSwatches', presets, state.options.textColor, onTextChange, true)
+}
+function onHintChange(color) {
+  state.options.hintColor = color; saveStorage(); applyTheme()
+  const presets = state.options.theme === 'light' ? HINT_PRESETS_LIGHT : HINT_PRESETS_DARK
+  renderSwatches('hintSwatches', presets, state.options.hintColor, onHintChange, true)
 }
 
 // ================================================================
