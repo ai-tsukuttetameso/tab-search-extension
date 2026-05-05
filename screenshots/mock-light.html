@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f5f8; --surface: #ffffff; --surface2: #ebebf0;
+  --border: #d0d0da; --accent: #7cffb2; --accent-dim: rgba(124,255,178,0.25);
+  --accent-dim2: rgba(124,255,178,0.15); --text: #1a1a2e;
+  --placeholder: #2a2a4a; --muted: #8080a0;
+}
+body {
+  width: 1280px; height: 800px; background: #e8e8f0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', 'Courier New', monospace; overflow: hidden;
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: radial-gradient(ellipse 700px 500px at 50% 50%, rgba(124,255,178,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.popup {
+  width: 440px; background: var(--bg); border-radius: 12px;
+  overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 40px 80px rgba(0,0,0,0.18);
+  display: flex; flex-direction: column; max-height: 640px;
+}
+.header { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.brand {
+  font-family: 'Syne','Arial Black',sans-serif; font-weight: 800; font-size: 12px;
+  letter-spacing: 0.18em; text-transform: uppercase; color: #0a7a3a;
+  display: flex; align-items: center; gap: 7px;
+}
+.brand::before { content: ''; width: 6px; height: 6px; background: #0a7a3a; border-radius: 50%; }
+.brand-version { font-size: 10px; font-weight: 400; color: var(--muted); letter-spacing: 0.05em; }
+.header-btns { display: flex; gap: 4px; }
+.icon-btn {
+  background: none; border: 1px solid var(--border); border-radius: 6px;
+  color: var(--muted); font-size: 13px; padding: 3px 7px;
+}
+.search-wrap { position: relative; display: flex; align-items: center; margin-bottom: 8px; }
+.search-icon { position: absolute; left: 11px; color: var(--muted); font-size: 14px; }
+.search-input {
+  width: 100%; background: var(--bg); border: 1px solid #0a7a3a;
+  border-radius: 8px; padding: 9px 11px 9px 33px; color: var(--text);
+  font-family: inherit; font-size: 13px; box-shadow: 0 0 0 3px var(--accent-dim2);
+}
+.options-row { display: flex; align-items: center; gap: 5px; margin-bottom: 7px; }
+.opt-btn {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
+  color: var(--muted); font-family: inherit; font-size: 11px; padding: 3px 8px;
+}
+.opt-btn.active { background: var(--accent-dim); border-color: #0a7a3a; color: #0a7a3a; }
+.mode-group { display: flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; margin-left: auto; }
+.mode-btn {
+  background: var(--bg); border: none; border-right: 1px solid var(--border);
+  color: var(--muted); font-family: inherit; font-size: 11px; padding: 3px 9px;
+}
+.mode-btn:last-child { border-right: none; }
+.mode-btn.active { background: var(--accent-dim); color: #0a7a3a; }
+.status-bar { display: flex; justify-content: space-between; font-size: 11px; color: var(--placeholder); }
+.status-bar .count { color: #0a7a3a; font-weight: 500; }
+.results-toolbar {
+  display: flex; align-items: center; gap: 6px; padding: 5px 14px;
+  border-bottom: 1px solid var(--border); background: var(--surface2);
+}
+.toolbar-btn {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
+  color: var(--muted); font-family: inherit; font-size: 11px; padding: 3px 10px;
+}
+.results { overflow-y: auto; flex: 1; padding: 6px 0; }
+.tab-card {
+  margin: 3px 10px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+.tab-header {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface);
+}
+.tab-favicon { width: 14px; height: 14px; border-radius: 2px; }
+.tab-title { flex: 1; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.tab-match-badge { font-size: 10px; color: #0a7a3a; background: var(--accent-dim); padding: 1px 6px; border-radius: 20px; }
+.pin-btn { background: none; border: none; color: var(--muted); font-size: 13px; }
+.tab-url { font-size: 10px; color: var(--muted); padding: 0 10px 6px; background: var(--surface); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.snippets { border-top: 1px solid var(--border); }
+.snippet { padding: 6px 10px; font-size: 11px; color: var(--muted); line-height: 1.6; }
+mark { background: var(--accent-dim); color: #0a7a3a; padding: 1px 2px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="popup">
+  <div class="header">
+    <div class="brand-row">
+      <div class="brand">Tab Search <span class="brand-version">v2.2</span></div>
+      <div class="header-btns">
+        <button class="icon-btn">☀️</button>
+        <button class="icon-btn">📊</button>
+        <button class="icon-btn">⚙️</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <div class="search-input">github</div>
+    </div>
+    <div class="options-row">
+      <button class="opt-btn">Aa</button>
+      <button class="opt-btn active">全/半</button>
+      <button class="opt-btn">.*</button>
+      <div class="mode-group">
+        <button class="mode-btn active">OR</button>
+        <button class="mode-btn">AND</button>
+      </div>
+    </div>
+    <div class="status-bar">
+      <span><span class="count">4</span> 件ヒット</span>
+      <span>全 32 タブ</span>
+    </div>
+  </div>
+
+  <div class="results-toolbar">
+    <button class="toolbar-btn">📋 URLをコピー</button>
+    <button class="toolbar-btn">📥 エクスポート ▾</button>
+  </div>
+
+  <div class="results">
+    <div class="tab-card">
+      <div class="tab-header">
+        <img class="tab-favicon" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23238636'/><text x='8' y='12' text-anchor='middle' font-size='10' fill='white'>G</text></svg>">
+        <span class="tab-title">asanoutan/<mark>github</mark> — Tab Search Extension</span>
+        <span class="tab-match-badge">タイトル</span>
+        <button class="pin-btn">☆</button>
+      </div>
+      <div class="tab-url">https://github.com/asanoutan/tab-search-extension</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-header">
+        <img class="tab-favicon" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23238636'/><text x='8' y='12' text-anchor='middle' font-size='10' fill='white'>G</text></svg>">
+        <span class="tab-title"><mark>GitHub</mark> Issues · asanoutan/tab-search-extension</span>
+        <span class="tab-match-badge">URL</span>
+        <button class="pin-btn">☆</button>
+      </div>
+      <div class="tab-url">https://github.com/asanoutan/tab-search-extension/issues</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-header">
+        <img class="tab-favicon" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230969da'/><text x='8' y='12' text-anchor='middle' font-size='8' fill='white'>gh</text></svg>">
+        <span class="tab-title">GitHub Docs — Actions ワークフロー</span>
+        <span class="tab-match-badge">本文</span>
+        <button class="pin-btn">☆</button>
+      </div>
+      <div class="tab-url">https://docs.github.com/ja/actions/writing-workflows</div>
+      <div class="snippets">
+        <div class="snippet">…<mark>GitHub</mark> Actions を使用すると、ビルド・テスト・デプロイのパイプラインを自動化…</div>
+      </div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-header">
+        <img class="tab-favicon" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23238636'/><text x='8' y='12' text-anchor='middle' font-size='10' fill='white'>G</text></svg>">
+        <span class="tab-title">Pull requests · <mark>GitHub</mark> Flow ガイド</span>
+        <span class="tab-match-badge">タイトル</span>
+        <button class="pin-btn">☆</button>
+      </div>
+      <div class="tab-url">https://github.com/asanoutan/tab-search-extension/pulls</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d0d0f; --surface: #16161a; --surface2: #1e1e24;
+  --border: #2a2a32; --accent: #7cffb2; --accent-dim: rgba(124,255,178,0.12);
+  --text: #e8e8f0; --placeholder: #d0d0e8; --muted: #5a5a72;
+}
+body {
+  width: 1280px; height: 800px; background: #08080c;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', 'Courier New', monospace; overflow: hidden;
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: radial-gradient(ellipse 700px 500px at 50% 50%, rgba(124,255,178,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.popup {
+  width: 440px; background: var(--bg); border-radius: 12px;
+  overflow: hidden; box-shadow: 0 0 0 1px rgba(124,255,178,0.15), 0 40px 80px rgba(0,0,0,0.7);
+  display: flex; flex-direction: column; max-height: 640px;
+}
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  background: var(--surface); font-size: 13px; font-weight: 500;
+}
+.close-btn {
+  background: none; border: none; color: var(--muted); font-size: 14px; padding: 2px 6px; border-radius: 4px;
+}
+.panel-body { overflow-y: auto; flex: 1; padding: 14px 16px; }
+.section { margin-bottom: 20px; }
+.label { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.hint { font-size: 11px; color: var(--text); opacity: 0.52; margin-bottom: 10px; }
+.theme-group {
+  display: flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; margin-bottom: 4px;
+}
+.theme-btn {
+  flex: 1; background: var(--bg); border: none; border-right: 1px solid var(--border);
+  color: var(--muted); font-family: inherit; font-size: 12px; padding: 8px 0;
+}
+.theme-btn:last-child { border-right: none; }
+.theme-btn.active { background: var(--accent-dim); color: var(--accent); }
+.swatches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.swatch {
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+}
+.swatch.active { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); transform: scale(1.1); }
+.swatch-reset {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 5px;
+  color: var(--muted); font-family: inherit; font-size: 10px; padding: 3px 8px;
+}
+.color-custom {
+  width: 28px; height: 22px; border: 1px solid var(--border); border-radius: 5px; background: none;
+}
+.exclude-input-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.exclude-input {
+  flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); font-family: inherit; font-size: 12px; padding: 6px 10px;
+}
+.add-btn {
+  background: var(--accent-dim); border: 1px solid var(--accent); border-radius: 6px;
+  color: var(--accent); font-family: inherit; font-size: 12px; padding: 6px 12px;
+}
+.exclude-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  font-size: 12px; margin-bottom: 5px; padding: 6px 10px; color: var(--text);
+}
+.remove-btn { background: none; border: none; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="popup">
+  <div class="panel-header">
+    <span>⚙️ 設定</span>
+    <button class="close-btn">✕</button>
+  </div>
+  <div class="panel-body">
+
+    <div class="section">
+      <div class="label">テーマ</div>
+      <div class="theme-group">
+        <button class="theme-btn active">🌙 ダーク</button>
+        <button class="theme-btn">☀️ ライト</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">アクセントカラー</div>
+      <div class="hint">ハイライト・強調色</div>
+      <div class="swatches">
+        <div class="swatch active" style="background:#7cffb2;"></div>
+        <div class="swatch" style="background:#60a5fa;"></div>
+        <div class="swatch" style="background:#c4b5fd;"></div>
+        <div class="swatch" style="background:#f9a8d4;"></div>
+        <div class="swatch" style="background:#fb923c;"></div>
+        <div class="swatch" style="background:#fde68a;"></div>
+        <div class="swatch" style="background:#ff6b6b;"></div>
+        <input type="color" class="color-custom" value="#7cffb2">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">文字色</div>
+      <div class="hint">メインテキスト色（既定＝テーマ自動）</div>
+      <div class="swatches">
+        <div class="swatch active" style="background:#e8e8f0;"></div>
+        <div class="swatch" style="background:#bfdbfe;"></div>
+        <div class="swatch" style="background:#a7f3d0;"></div>
+        <div class="swatch" style="background:#fde68a;"></div>
+        <div class="swatch" style="background:#fca5a5;"></div>
+        <input type="color" class="color-custom" value="#e8e8f0">
+        <button class="swatch-reset">既定</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">空欄テキスト色</div>
+      <div class="hint">「キーワードを入力して…」などの案内文の色</div>
+      <div class="swatches">
+        <div class="swatch active" style="background:#d0d0e8;"></div>
+        <div class="swatch" style="background:#a0c0f0;"></div>
+        <div class="swatch" style="background:#90e0d0;"></div>
+        <div class="swatch" style="background:#b0e090;"></div>
+        <div class="swatch" style="background:#f0d090;"></div>
+        <div class="swatch" style="background:#f09090;"></div>
+        <input type="color" class="color-custom" value="#d0d0e8">
+        <button class="swatch-reset">既定</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">除外ドメイン</div>
+      <div class="hint">検索対象から除外するドメイン（例: youtube.com）</div>
+      <div class="exclude-input-row">
+        <input class="exclude-input" type="text" placeholder="example.com">
+        <button class="add-btn">追加</button>
+      </div>
+      <div class="exclude-item">youtube.com <button class="remove-btn">✕</button></div>
+      <div class="exclude-item">ads.google.com <button class="remove-btn">✕</button></div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
